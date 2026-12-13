@@ -1,0 +1,14 @@
+services:
+  store:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    image: python-store:v1
+
+    container_name: python-store
+
+    stdin_open: true
+    tty: true
+
+    restart: "no"

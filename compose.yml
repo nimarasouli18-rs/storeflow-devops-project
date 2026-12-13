@@ -3,12 +3,13 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-
-    image: python-store:v1
-
+    image: python-store:v2
     container_name: python-store
+    ports:
+      - "8000:8000"
+    volumes:
+      - store-data:/app/data
+    restart: unless-stopped
 
-    stdin_open: true
-    tty: true
-
-    restart: "no"
+volumes:
+  store-data:

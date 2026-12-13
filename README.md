@@ -1,81 +1,187 @@
-# Python Store Management System
+StoreFlow 🛒
 
-A simple store management system developed using Python.
+English | فارسی
 
-This project demonstrates basic Python programming concepts through product registration, data storage, and product search functionality.
+English
 
-## Version History
+StoreFlow is a small store management app built with FastAPI, SQLAlchemy and SQLite, with a web dashboard and a REST API. It is also my hands-on DevOps practice project: it started as a Python CLI script and is being turned step by step into a containerized, automated, deployable service.
 
-- **Version 1.0:** Initial implementation of basic product registration and search functionality.
-- **Version 2.0:** Improved search logic, case-insensitive product matching, and separate handling of out-of-stock products.
+Features
+Web dashboard served at /
+REST API to create, list, search, update and delete products
+Input validation (name 1–100 chars, price > 0, stock ≥ 0)
+Duplicate product names are rejected (409 Conflict)
+Case-insensitive partial-match search
+Health check endpoint at /health
+Interactive API docs (Swagger UI) at /docs
+Runs in Docker as a non-root user, with persistent data in a named volume
+Tech Stack
+Layer	Technology
+Backend	Python 3.12, FastAPI, Uvicorn
+Database	SQLite via SQLAlchemy
+Frontend	Jinja2 template, vanilla JS, CSS
+Containers	Docker, Docker Compose
+Quick Start (Docker)
+bash
+git clone https://github.com/nimarasouli18-rs/storeflow-devops-project.git
+cd storeflow-devops-project
+docker compose up --build -d
 
-## Version 2.0 Features
+Then open:
 
-- Register multiple products.
-- Store product information using lists and dictionaries.
-- Enter product names, prices, and stock quantities.
-- Search for products by name.
-- Support case-insensitive product name searches using `lower()`.
-- Use a `found` variable to identify matching products.
-- Check whether a product is available in stock.
-- Identify products with zero stock.
-- Display product prices and stock quantities.
-- Support multiple product searches.
+Dashboard: http://localhost:8000
+API docs: http://localhost:8000/docs
+Health: http://localhost:8000/health
 
-## Technologies and Concepts Used
+Stop the app (data is kept in the store-data volume):
 
-- Python
-- Variables and data types
-- Lists
-- Dictionaries
-- `input()`
-- `int()` and `float()`
-- `lower()`
-- `while` loops
-- `for` loops
-- Conditional statements
-- Boolean variables
-- `append()`
-- `break`
+bash
+docker compose down
 
-## How It Works
+To also delete the data: docker compose down -v
 
-### 1. Product Registration
+Run Locally (without Docker)
+bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+mkdir -p data          # SQLite needs this folder to exist
+uvicorn app.main:app --reload
+API Endpoints
+Method	Endpoint	Description
+GET	/	Web dashboard
+GET	/health	Health check
+GET	/api/products	List all products
+POST	/api/products	Create a product
+GET	/api/products/search?name=...	Search products by name
+PUT	/api/products/{id}	Update a product
+DELETE	/api/products/{id}	Delete a product
 
-Users can register multiple products by entering the product name, price, and stock quantity.
+Example:
 
-Each product is stored in a dictionary, and all product dictionaries are added to a list.
+bash
+curl -X POST http://localhost:8000/api/products \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Keyboard", "price": 29.99, "stock": 10, "category": "Accessories"}'
+Project Structure
+text
+.
+├── app/
+│   ├── main.py          # FastAPI app and routes
+│   ├── models.py        # SQLAlchemy models
+│   ├── database.py      # DB engine and session
+│   ├── templates/       # HTML (Jinja2)
+│   └── static/          # CSS and JS
+├── data/                # SQLite database (not committed)
+├── Dockerfile
+├── compose.yml
+├── requirements.txt
+└── store_management.py  # Original CLI version (v2.0), kept for history
+Data Persistence
 
-### 2. Product Storage
+The SQLite file lives in /app/data inside the container, backed by the store-data named volume. Data survives docker compose down and container restarts.
 
-Product information is temporarily stored in the program's memory using a list of dictionaries.
+Roadmap
+[x] Containerize with Docker and Compose
+[ ] Pin dependency versions
+[ ] Add automated tests
+[ ] CI pipeline with GitHub Actions (build + health check)
+[ ] Push image to a container registry
+[ ] Provision and deploy with Ansible
+[ ] Deploy on Kubernetes
+[ ] Monitoring and observability
+History
 
-### 3. Product Search
+Version 1–2 was a command-line script (store_management.py) for registering and searching products in memory. The project has since been rewritten as a web service.
 
-Users can search for products by entering their names.
+فارسی
 
-The program converts product names and search inputs to lowercase to make searching case-insensitive.
+StoreFlow یک اپلیکیشن ساده‌ی مدیریت فروشگاه است که با FastAPI، SQLAlchemy و SQLite ساخته شده و هم داشبورد وب دارد و هم REST API. این پروژه تمرین عملی DevOps من هم هست: از یک اسکریپت ساده‌ی خط فرمان شروع شد و قدم‌به‌قدم به یک سرویس کانتینری، خودکار و قابل استقرار تبدیل می‌شود.
 
-A Boolean variable called `found` is used to determine whether a matching product exists.
+امکانات
+داشبورد وب روی مسیر /
+‏REST API برای ساخت، لیست، جستجو، ویرایش و حذف محصول
+اعتبارسنجی ورودی (نام ۱ تا ۱۰۰ کاراکتر، قیمت بزرگ‌تر از صفر، موجودی صفر یا بیشتر)
+جلوگیری از ثبت نام تکراری (خطای 409 Conflict)
+جستجوی بدون حساسیت به حروف بزرگ/کوچک و بر اساس بخشی از نام
+مسیر بررسی سلامت سرویس در /health
+مستندات تعاملی API (Swagger UI) در /docs
+اجرا در Docker با کاربر غیر root و ذخیره‌ی داده‌ها در volume
+تکنولوژی‌ها
+لایه	تکنولوژی
+بک‌اند	‏Python 3.12، ‏FastAPI، ‏Uvicorn
+دیتابیس	‏SQLite از طریق SQLAlchemy
+فرانت‌اند	قالب Jinja2، جاوااسکریپت ساده، ‏CSS
+کانتینر	‏Docker، ‏Docker Compose
+شروع سریع (با Docker)
+bash
+git clone https://github.com/nimarasouli18-rs/storeflow-devops-project.git
+cd storeflow-devops-project
+docker compose up --build -d
 
-### 4. Stock Availability
+بعد از اجرا، این آدرس‌ها را باز کنید:
 
-If a product is found and its stock quantity is greater than zero, the program displays its price and available quantity.
+داشبورد: http://localhost:8000
+مستندات API: http://localhost:8000/docs
+سلامت سرویس: http://localhost:8000/health
 
-If the stock quantity is zero, the program displays an out-of-stock message.
+توقف برنامه (داده‌ها در volume با نام store-data می‌مانند):
 
-If no matching product is found, the program displays a product-not-found message.
+bash
+docker compose down
 
-## Current Limitations
+برای پاک کردن داده‌ها هم: docker compose down -v
 
-- Product information is not saved permanently.
-- Invalid numeric inputs are not handled.
-- Negative prices and stock quantities are not validated.
-- Duplicate product names are not prevented.
-- Product editing and deletion are not supported.
-- The program does not use a database.
-- Product searches return only the first matching product.
+اجرای محلی (بدون Docker)
+bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+mkdir -p data          # SQLite به وجود این پوشه نیاز دارد
+uvicorn app.main:app --reload
+مسیرهای API
+متد	مسیر	توضیح
+GET	/	داشبورد وب
+GET	/health	بررسی سلامت
+GET	/api/products	لیست همه‌ی محصولات
+POST	/api/products	ساخت محصول
+GET	/api/products/search?name=...	جستجو بر اساس نام
+PUT	/api/products/{id}	ویرایش محصول
+DELETE	/api/products/{id}	حذف محصول
 
-## Project Status
+نمونه:
 
-**Version 2.0 – Improved Product Registration and Search System**
+bash
+curl -X POST http://localhost:8000/api/products \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Keyboard", "price": 29.99, "stock": 10, "category": "Accessories"}'
+ساختار پروژه
+text
+.
+├── app/
+│   ├── main.py          # اپ FastAPI و مسیرها
+│   ├── models.py        # مدل‌های SQLAlchemy
+│   ├── database.py      # اتصال و session دیتابیس
+│   ├── templates/       # قالب HTML
+│   └── static/          # CSS و JS
+├── data/                # دیتابیس SQLite (commit نمی‌شود)
+├── Dockerfile
+├── compose.yml
+├── requirements.txt
+└── store_management.py  # نسخه‌ی اولیه‌ی CLI (v2.0) برای ثبت تاریخچه
+ماندگاری داده
+
+فایل SQLite داخل کانتینر در مسیر /app/data قرار دارد و روی volume با نام store-data ذخیره می‌شود. با docker compose down یا ری‌استارت کانتینر، داده‌ها پاک نمی‌شوند.
+
+نقشه‌ی راه
+[x] کانتینری کردن با Docker و Compose
+[ ] ثابت کردن نسخه‌ی وابستگی‌ها
+[ ] نوشتن تست خودکار
+[ ] پایپ‌لاین CI با GitHub Actions (build و health check)
+[ ] ارسال image به یک container registry
+[ ] آماده‌سازی و استقرار با Ansible
+[ ] استقرار روی Kubernetes
+[ ] مانیتورینگ و observability
+تاریخچه
+
+نسخه‌های ۱ و ۲ یک اسکریپت خط فرمان (store_management.py) برای ثبت و جستجوی محصول در حافظه بودند. بعداً پروژه به‌صورت یک سرویس وب بازنویسی شد.

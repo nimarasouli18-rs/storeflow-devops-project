@@ -1,0 +1,286 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>استورفلو | مدیریت فروشگاه</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css"
+        rel="stylesheet"
+    >
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
+    <link
+        rel="stylesheet"
+        href="/static/css/style.css"
+    >
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">S</div>
+            <div>
+                <h2>استورفلو</h2>
+                <span>مدیریت هوشمند فروشگاه</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+
+            <p class="nav-title">منوی اصلی</p>
+
+            <a href="/" class="nav-link active">
+                <span>▦</span>
+                داشبورد
+            </a>
+
+            <a href="#products" class="nav-link">
+                <span>▤</span>
+                محصولات
+            </a>
+
+            <a href="#inventory" class="nav-link">
+                <span>▣</span>
+                مدیریت موجودی
+            </a>
+
+            <a href="#reports" class="nav-link">
+                <span>▥</span>
+                گزارش‌ها
+            </a>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            <span>نسخه ۱.۰</span>
+            <p>سیستم مدیریت فروشگاه</p>
+        </div>
+
+    </aside>
+
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Header -->
+        <header class="topbar">
+
+            <div>
+                <h1>داشبورد مدیریت</h1>
+                <p>به پنل مدیریت فروشگاه خوش آمدید.</p>
+            </div>
+
+            <div class="topbar-actions">
+                <span class="admin-label">مدیر سیستم</span>
+                <div class="avatar">م</div>
+            </div>
+
+        </header>
+
+
+        <!-- Statistics -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-icon purple">▤</div>
+                <div>
+                    <p>تعداد محصولات</p>
+                    <h2 id="total-products">۰</h2>
+                    <span>محصول ثبت‌شده</span>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon blue">▣</div>
+                <div>
+                    <p>موجودی کل انبار</p>
+                    <h2 id="total-stock">۰</h2>
+                    <span>عدد کالا</span>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon green">◈</div>
+                <div>
+                    <p>ارزش تقریبی انبار</p>
+                    <h2 id="inventory-value">۰</h2>
+                    <span>بر اساس قیمت ثبت‌شده</span>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon red">!</div>
+                <div>
+                    <p>محصولات ناموجود</p>
+                    <h2 id="out-of-stock">۰</h2>
+                    <span>نیازمند تأمین موجودی</span>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- Products -->
+        <section class="products-section" id="products">
+
+            <div class="section-header">
+
+                <div>
+                    <h2>مدیریت محصولات</h2>
+                    <p>محصولات فروشگاه را مدیریت کنید.</p>
+                </div>
+
+                <button class="primary-btn" id="open-modal">
+                    + افزودن محصول جدید
+                </button>
+
+            </div>
+
+
+            <!-- Search -->
+            <div class="search-wrapper">
+                <input
+                    type="text"
+                    id="search-input"
+                    placeholder="جست‌وجوی نام محصول..."
+                >
+            </div>
+
+
+            <!-- Products Table -->
+            <div class="table-wrapper">
+
+                <table class="products-table">
+
+                    <thead>
+                        <tr>
+                            <th>شناسه</th>
+                            <th>نام محصول</th>
+                            <th>دسته‌بندی</th>
+                            <th>قیمت</th>
+                            <th>موجودی</th>
+                            <th>وضعیت</th>
+                            <th>عملیات</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="product-table">
+
+                        <tr>
+                            <td colspan="7" class="empty-message">
+                                در حال دریافت اطلاعات...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- Add Product Modal -->
+<div class="modal-overlay" id="product-modal">
+
+    <div class="modal-box">
+
+        <div class="modal-header">
+
+            <div>
+                <h2>افزودن محصول جدید</h2>
+                <p>اطلاعات محصول را وارد کنید.</p>
+            </div>
+
+            <button class="close-btn" id="close-modal">
+                ×
+            </button>
+
+        </div>
+
+
+        <form id="product-form">
+
+            <div class="form-group">
+                <label for="product-name">نام محصول</label>
+                <input
+                    type="text"
+                    id="product-name"
+                    placeholder="مثلاً لپ‌تاپ"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="product-category">دسته‌بندی</label>
+                <input
+                    type="text"
+                    id="product-category"
+                    placeholder="مثلاً لوازم دیجیتال"
+                >
+            </div>
+
+            <div class="form-row">
+
+                <div class="form-group">
+                    <label for="product-price">قیمت</label>
+                    <input
+                        type="number"
+                        id="product-price"
+                        min="0.01"
+                        step="any"
+                        placeholder="قیمت"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="product-stock">موجودی</label>
+                    <input
+                        type="number"
+                        id="product-stock"
+                        min="0"
+                        step="1"
+                        placeholder="تعداد"
+                        required
+                    >
+                </div>
+
+            </div>
+
+            <p id="form-message"></p>
+
+            <button type="submit" class="primary-btn submit-btn">
+                ثبت محصول
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<script src="/static/js/app.js"></script>
+
+</body>
+</html>
